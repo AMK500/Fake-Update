@@ -1,204 +1,611 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fake Update Pro - Ultimate Prank Tool</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fake Update Pro</title>
+    <link rel="icon" type="image/png" href="./windows-10.svg" />
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@300;400;600&display=swap');
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@300;400;600&display=swap");
 
-        :root {
-            --primary: #38bdf8;
-            --bg: #020617;
-            --card-bg: rgba(15, 23, 42, 0.8);
-            --win-blue: #0078D7;
-            --android-green: #3DDC84;
+      :root {
+        --primary: #38bdf8;
+        --bg: #020617;
+        --card-bg: rgba(15, 23, 42, 0.8);
+        --win-blue: #0078d7;
+        --android-green: #3ddc84;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", sans-serif;
+        user-select: none; /* Disable text selection */
+        -webkit-user-select: none;
+        -ms-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--bg);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      body {
+        position: relative;
+      }
+
+      /* Config Panel Styles */
+      #config-panel {
+        width: 100%;
+        max-width: 500px;
+        max-height: 95vh;
+        overflow-y: auto;
+        padding: 40px;
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 32px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        text-align: center;
+        z-index: 10;
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease;
+        scrollbar-width: none; /* Firefox */
+      }
+
+      #config-panel::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Edge */
+      }
+
+      h1 {
+        font-family: "Outfit", sans-serif;
+        font-size: 2.5rem;
+        margin-bottom: 8px;
+        background: linear-gradient(to bottom right, #fff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      p.subtitle {
+        color: #94a3b8;
+        margin-bottom: 32px;
+        font-size: 1rem;
+      }
+
+      .input-group {
+        text-align: left;
+        margin-bottom: 24px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #e2e8f0;
+        font-weight: 500;
+        font-size: 0.9rem;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
+      }
+
+      .button-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 32px;
+      }
+
+      .btn {
+        padding: 16px;
+        border: none;
+        border-radius: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-win {
+        background: #0078d7;
+        color: white;
+      }
+
+      .btn-win:hover {
+        background: #005a9e;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 120, 215, 0.3);
+      }
+
+      .btn-android {
+        background: #3ddc84;
+        color: #07301b;
+      }
+
+      .btn-android:hover {
+        background: #2ebc6f;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(61, 220, 132, 0.3);
+      }
+
+      .btn span {
+        font-size: 0.8rem;
+        opacity: 0.8;
+      }
+
+      /* Update Screens common */
+      .update-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 100;
+        display: none;
+        cursor: none;
+      }
+
+      /* Windows 10 Update Screen */
+      #win10-screen {
+        background-color: #0078d7;
+        color: white;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        text-align: center;
+      }
+
+      .win-loader {
+        position: relative;
+        width: 60px;
+        height: 60px;
+        margin-bottom: 40px;
+      }
+
+      .win-dot {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transform: rotate(225deg);
+        animation: win-orbit 5.5s infinite;
+      }
+
+      .win-dot::after {
+        content: "";
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .win-dot:nth-child(2) {
+        animation-delay: 240ms;
+      }
+      .win-dot:nth-child(3) {
+        animation-delay: 480ms;
+      }
+      .win-dot:nth-child(4) {
+        animation-delay: 720ms;
+      }
+      .win-dot:nth-child(5) {
+        animation-delay: 960ms;
+      }
+
+      @keyframes win-orbit {
+        0% {
+          transform: rotate(225deg);
+          opacity: 1;
+          animation-timing-function: ease-out;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-            user-select: none; /* Disable text selection */
-            -webkit-user-select: none;
-            -ms-user-select: none;
+        7% {
+          transform: rotate(345deg);
+          animation-timing-function: linear;
         }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: var(--bg);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        30% {
+          transform: rotate(455deg);
+          animation-timing-function: ease-in-out;
         }
-
-        body {
-            position: relative;
+        39% {
+          transform: rotate(690deg);
+          animation-timing-function: linear;
         }
+        70% {
+          transform: rotate(815deg);
+          opacity: 1;
+          animation-timing-function: ease-out;
+        }
+        75% {
+          transform: rotate(945deg);
+          animation-timing-function: ease-out;
+        }
+        76% {
+          transform: rotate(945deg);
+          opacity: 0;
+        }
+        100% {
+          transform: rotate(945deg);
+          opacity: 0;
+        }
+      }
 
-        /* Config Panel Styles */
+      .win-text h1 {
+        font-family: "Segoe UI", sans-serif;
+        font-size: 2.2rem;
+        font-weight: 300;
+        background: none;
+        -webkit-text-fill-color: white;
+        margin-bottom: 10px;
+      }
+
+      .win-text p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+
+      .win-footer {
+        position: absolute;
+        bottom: 60px;
+        width: 100%;
+        font-size: 1rem;
+        opacity: 0.7;
+      }
+
+      /* Android Update Screen */
+      #android-screen {
+        background-color: #000;
+        color: white;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+
+      .android-icon {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 50px;
+        fill: #3ddc84;
+        animation: pulse 2s infinite ease-in-out;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        50% {
+          transform: scale(1.05);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+      }
+
+      .android-progress-container {
+        width: 280px;
+        height: 4px;
+        background: #333;
+        border-radius: 2px;
+        margin-bottom: 20px;
+        overflow: hidden;
+      }
+
+      .android-progress-bar {
+        width: 0%;
+        height: 100%;
+        background: #3ddc84;
+        transition: width 0.5s ease;
+      }
+
+      .android-text {
+        font-size: 1.1rem;
+        font-weight: 400;
+        letter-spacing: 0.5px;
+      }
+
+      .android-percentage {
+        font-size: 0.9rem;
+        margin-top: 10px;
+        color: #888;
+      }
+
+      /* Background effects */
+      .blob {
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+        filter: blur(100px);
+        opacity: 0.15;
+        z-index: 0;
+        animation: float 20s infinite alternate;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translate(-30%, -30%);
+        }
+        100% {
+          transform: translate(30%, 30%);
+        }
+      }
+
+      /* Fullscreen handling */
+      :fullscreen #config-panel {
+        display: none;
+      }
+      :-webkit-full-screen #config-panel {
+        display: none;
+      }
+
+      @media (max-width: 600px) {
         #config-panel {
-            width: 100%;
-            max-width: 500px;
-            max-height: 95vh;
-            overflow-y: auto;
-            padding: 40px;
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 32px;
-            backdrop-filter: blur(20px);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            text-align: center;
-            z-index: 10;
-            transition: opacity 0.5s ease, transform 0.5s ease;
-            scrollbar-width: none; /* Firefox */
+          width: 90%;
+          padding: 24px;
+          border-radius: 24px;
         }
-
-        #config-panel::-webkit-scrollbar {
-            display: none; /* Chrome, Safari, Edge */
-        }
-
         h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 2.5rem;
-            margin-bottom: 8px;
-            background: linear-gradient(to bottom right, #fff, #94a3b8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          font-size: 1.8rem;
         }
-
-        p.subtitle {
-            color: #94a3b8;
-            margin-bottom: 32px;
-            font-size: 1rem;
-        }
-
-        .input-group {
-            text-align: left;
-            margin-bottom: 24px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #e2e8f0;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            color: white;
-            font-size: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
-        }
-
         .button-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-top: 32px;
+          grid-template-columns: 1fr;
         }
-
-        .btn {
-            padding: 16px;
-            border: none;
-            border-radius: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-win {
-            background: #0078D7;
-            color: white;
-        }
-
-        .btn-win:hover {
-            background: #005a9e;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 20px rgba(0, 120, 215, 0.3);
-        }
-
-        .btn-android {
-            background: #3DDC84;
-            color: #07301b;
-        }
-
-        .btn-android:hover {
-            background: #2ebc6f;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 20px rgba(61, 220, 132, 0.3);
-        }
-
-        .btn span { font-size: 0.8rem; opacity: 0.8; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="blob"></div>
+    <div
+      class="blob"
+      style="
+        right: -100px;
+        bottom: -100px;
+        background: radial-gradient(circle, #818cf8 0%, transparent 70%);
+      "
+    ></div>
 
     <div id="config-panel">
-        <h1>Fake Update</h1>
-        <p class="subtitle">Set up your prank and go fullscreen</p>
+      <img
+        src="./windows-10.svg"
+        alt="Windows Icon"
+        style="width: 80px; margin-bottom: 20px"
+      />
+      <h1>Fake Update</h1>
+      <p class="subtitle">Set up your prank and go fullscreen</p>
 
-        <div class="input-group">
-            <label for="start-percent">Start Percentage (%)</label>
-            <input type="number" id="start-percent" value="0" min="0" max="99">
-        </div>
+      <div class="input-group">
+        <label for="start-percent">Start Percentage (%)</label>
+        <input type="number" id="start-percent" value="0" min="0" max="99" />
+      </div>
 
-        <div class="input-group">
-            <label for="duration">Duration (Minutes)</label>
-            <input type="number" id="duration" value="10" min="1">
-        </div>
+      <div class="input-group">
+        <label for="duration">Duration (Minutes)</label>
+        <input type="number" id="duration" value="10" min="1" />
+      </div>
 
-        <div class="button-grid">
-            <button class="btn btn-win" onclick="launch('win11')">
-                <strong>Windows 11</strong>
-                <span>Fluent Update</span>
-            </button>
-            <button class="btn btn-android" onclick="launch('android')">
-                <strong>Android</strong>
-                <span>System Update</span>
-            </button>
-        </div>
-        
-        <p style="margin-top: 24px; font-size: 0.8rem; color: #475569;">
-            Press ESC to exit anytime. Best used with F11.
-        </p>
+      <div class="button-grid">
+        <button class="btn btn-win" onclick="launch('win10')">
+          <strong>Windows 11</strong>
+          <span>Classic Blue Screen</span>
+        </button>
+        <button class="btn btn-android" onclick="launch('android')">
+          <strong>Android</strong>
+          <span>System Update</span>
+        </button>
+      </div>
+
+      <p style="margin-top: 24px; font-size: 0.8rem; color: #475569">
+        Press ESC to exit anytime. Best used with F11.
+      </p>
+    </div>
+
+    <!-- Windows 10 Screen -->
+    <div id="win10-screen" class="update-screen">
+      <div class="win-loader">
+        <div class="win-dot"></div>
+        <div class="win-dot"></div>
+        <div class="win-dot"></div>
+        <div class="win-dot"></div>
+        <div class="win-dot"></div>
+      </div>
+      <div class="win-text">
+        <h1>Working on updates <span id="win-perc">0</span>% complete.</h1>
+        <p>Don't turn off your PC. This will take a while.</p>
+      </div>
+      <div class="win-footer">Your PC may restart several times</div>
+    </div>
+
+    <!-- Android Screen -->
+    <div id="android-screen" class="update-screen">
+      <svg class="android-icon" viewBox="0 0 24 24">
+        <path
+          d="M17.523 15.3414C17.3013 15.3414 17.1209 15.1611 17.1209 14.9394V11.2335C17.1209 11.0118 17.3013 10.8315 17.523 10.8315C17.7446 10.8315 17.925 11.0118 17.925 11.2335V14.9394C17.925 15.1611 17.7446 15.3414 17.523 15.3414Z"
+        />
+        <path
+          d="M6.47703 15.3414C6.25536 15.3414 6.07495 15.1611 6.07495 14.9394V11.2335C6.07495 11.0118 6.25536 10.8315 6.47703 10.8315C6.6987 10.8315 6.87911 11.0118 6.87911 11.2335V14.9394C6.87911 15.1611 6.6987 15.3414 6.47703 15.3414Z"
+        />
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M15.4204 5.37893L16.467 3.56616C16.5414 3.43734 16.4974 3.27299 16.3685 3.19864C16.2397 3.12429 16.0754 3.16828 16.001 3.2971L14.9213 5.16723C14.0416 4.77383 13.0489 4.55322 12.0001 4.55322C10.9512 4.55322 9.95856 4.77383 9.07886 5.16723L7.99914 3.2971C7.92479 3.16828 7.76044 3.12429 7.63162 3.19864C7.50281 3.27299 7.45881 3.43734 7.53316 3.56616L8.57973 5.37893C6.73244 6.36873 5.42969 8.24355 5.16541 10.457H18.8347C18.5704 8.24355 17.2677 6.36873 15.4204 5.37893ZM9.85175 8.16335C9.85175 8.4414 9.62635 8.6668 9.34831 8.6668C9.07026 8.6668 8.84486 8.4414 8.84486 8.16335C8.84486 7.8853 9.07026 7.6599 9.34831 7.6599C9.62635 7.6599 9.85175 7.8853 9.85175 8.16335ZM14.6517 8.6668C14.9298 8.6668 15.1552 8.4414 15.1552 8.16335C15.1552 7.8853 14.9298 7.6599 14.6517 7.6599C14.3737 7.6599 14.1483 7.8853 14.1483 8.16335C14.1483 8.4414 14.3737 8.6668 14.6517 8.6668Z"
+        />
+        <path
+          d="M5.07495 11.2335C5.07495 10.8358 5.39726 10.5135 5.79495 10.5135H18.2052C18.6028 10.5135 18.9252 10.8358 18.9252 11.2335V16.3262C18.9252 18.5752 17.102 20.3984 14.853 20.3984H9.1471C6.89812 20.3984 5.07495 18.5752 5.07495 16.3262V11.2335Z"
+        />
+      </svg>
+      <div class="android-progress-container">
+        <div id="android-bar" class="android-progress-bar"></div>
+      </div>
+      <div class="android-text">Installing system update...</div>
+      <div class="android-percentage">
+        <span id="android-perc">0</span>% complete
+      </div>
     </div>
 
     <script>
-        function launch(type) {
-            const startPerc = document.getElementById('start-percent').value || 0;
-            const durationMin = document.getElementById('duration').value || 10;
-            
-            // Redirect to the subfolder with parameters
-            const folder = type === 'win11' ? 'window' : 'android';
-            const targetUrl = `./${folder}/index.html?p=${startPerc}&d=${durationMin}`;
-            
-            // Fade out effect
-            document.getElementById('config-panel').style.opacity = '0';
-            setTimeout(() => {
-                window.location.href = targetUrl;
-            }, 400);
+      let currentPercentage = 0;
+      let targetPercentage = 100;
+      let updateTimer = null;
+
+      function launch(type) {
+        const startPerc =
+          parseInt(document.getElementById("start-percent").value) || 0;
+        const durationMin =
+          parseInt(document.getElementById("duration").value) || 10;
+
+        currentPercentage = startPerc;
+
+        // Request Fullscreen IMMEDIATELY to avoid browser block (must be direct user gesture)
+        const docElm = document.documentElement;
+        if (docElm.requestFullscreen) {
+          docElm.requestFullscreen().catch(() => {});
+        } else if (docElm.mozRequestFullScreen) {
+          docElm.mozRequestFullScreen();
+        } else if (docElm.webkitRequestFullScreen) {
+          docElm.webkitRequestFullScreen();
+        } else if (docElm.msRequestFullscreen) {
+          docElm.msRequestFullscreen();
         }
-        
-        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Hide config with transition
+        document.getElementById("config-panel").style.opacity = "0";
+        setTimeout(() => {
+          document.getElementById("config-panel").style.display = "none";
+
+          const screen = document.getElementById(type + "-screen");
+          screen.style.display = "flex";
+
+          startProgress(type, durationMin);
+        }, 400);
+      }
+
+      function startProgress(type, durationMin) {
+        const totalMs = durationMin * 60 * 1000;
+        const remainingPerc = 100 - currentPercentage;
+
+        // Average time per 1% increment
+        const intervalMs = totalMs / remainingPerc;
+
+        updateUI(type);
+
+        function step() {
+          if (currentPercentage < 100) {
+            // Add some variance for realism
+            const variance = Math.random() * 0.5 + 0.75; // 75% to 125% of interval
+
+            currentPercentage += 1;
+            updateUI(type);
+
+            updateTimer = setTimeout(step, intervalMs * variance);
+          } else {
+            // Finished! Wait a second and then exit
+            setTimeout(exitUpdate, 1500);
+          }
+        }
+
+        updateTimer = setTimeout(step, intervalMs);
+      }
+
+      function updateUI(type) {
+        if (type === "win10") {
+          document.getElementById("win-perc").innerText = currentPercentage;
+        } else {
+          document.getElementById("android-perc").innerText = currentPercentage;
+          document.getElementById("android-bar").style.width =
+            currentPercentage + "%";
+        }
+      }
+
+      // Handle exit fullscreen or resize
+      function exitUpdate() {
+        if (updateTimer) clearTimeout(updateTimer);
+
+        const winScreen = document.getElementById("win10-screen");
+        const androidScreen = document.getElementById("android-screen");
+        const configPanel = document.getElementById("config-panel");
+
+        winScreen.style.display = "none";
+        androidScreen.style.display = "none";
+        configPanel.style.display = "block";
+
+        setTimeout(() => {
+          configPanel.style.opacity = "1";
+        }, 10);
+
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {}); // Ignore errors
+        }
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) {
+          exitUpdate();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        const winVisible =
+          window.getComputedStyle(document.getElementById("win10-screen"))
+            .display !== "none";
+        const androidVisible =
+          window.getComputedStyle(document.getElementById("android-screen"))
+            .display !== "none";
+
+        if (winVisible || androidVisible) {
+          exitUpdate();
+        }
+      });
+
+      // Prevent shortcuts and keys
+      document.addEventListener("keydown", (e) => {
+        const winVisible =
+          window.getComputedStyle(document.getElementById("win10-screen"))
+            .display !== "none";
+        const androidVisible =
+          window.getComputedStyle(document.getElementById("android-screen"))
+            .display !== "none";
+
+        // If in update mode, block everything EXCEPT F11 (Fullscreen)
+        if (winVisible || androidVisible) {
+          if (e.key !== "F11") {
+            e.preventDefault();
+            return false;
+          }
+        }
+      });
+
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
     </script>
-</body>
+  </body>
 </html>
